@@ -13,3 +13,9 @@ serverless/.build/
 results/*.json
 results/*.csvinfra/serverless/terraform.tfvars
 .trusted_key_pair.json
+infra/serverless/terraform.tfvars
+infra/container/terraform.tfvars
+.trusted_key_pair.json
+.DS_Store
+
+

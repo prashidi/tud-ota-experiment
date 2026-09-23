@@ -215,12 +215,12 @@ def main():
         "levels": energy_levels,
     }
 
-    json_path = RESULTS_DIR / f"exp3_serverless.json"
+    json_path = RESULTS_DIR / f"exp3_{VARIANT}.json"
     json_path.write_text(json.dumps(output, indent=2))
     print(f"\nJSON → {json_path}")
 
     # ── write CSV ─────────────────────────────────────────────────────────────
-    csv_path = RESULTS_DIR / f"exp3_serverless.csv"
+    csv_path = RESULTS_DIR / f"exp3_{VARIANT}.csv"
     with csv_path.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow([
