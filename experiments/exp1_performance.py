@@ -1,0 +1,231 @@
+"""
+Experiment 1 — Serverless OTA Pipeline Performance
+
+Hits the live POST /ota endpoint at concurrency levels 1/5/10/25/50.
+Each level sends N_REQUESTS requests (≥30), measures wall-clock latency
+per request, and reports P50/P95/P99, throughput (req/s), and timeout%.
+
+Usage:
+    export VEHICLE_SECRET="<deployed secret>"
+    export OTA_API_URL="https://<id>.execute-api.eu-west-1.amazonaws.com/dev/ota"
+    python3 experiments/exp1_performance.py
+
+Output:
+    results/exp1_serverless.json   — raw + aggregated results
+    results/exp1_serverless.csv    — one row per concurrency level
+"""
+
+import os
+import sys
+import json
+import hmac
+import hashlib
+import time
+import statistics
+import csv
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from datetime import datetime, timezone
+
+import urllib.request
+import urllib.error
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+
+# ── config ────────────────────────────────────────────────────────────────────
+
+API_URL = os.environ.get("OTA_API_URL", "")
+SECRET  = os.environ.get("VEHICLE_SECRET", "").encode()
+VARIANT = os.environ.get("VARIANT", "serverless")
+_TRUSTED_PRIV_PEM = os.environ.get("TRUSTED_PRIVATE_KEY_PEM", "").replace("\\n", "\n").encode() or None
+
+if not API_URL:
+    sys.exit("ERROR: set OTA_API_URL")
+if not SECRET:
+    sys.exit("ERROR: set VEHICLE_SECRET")
+
+CONCURRENCY_LEVELS = [1, 5, 10, 25, 50]
+N_REQUESTS         = 50       # requests per concurrency level (≥30)
+TIMEOUT_S          = 10.0     # per-request timeout
+RESULTS_DIR        = Path(__file__).parent.parent / "results"
+
+# ── build a valid signed request once — reused across all requests ────────────
+
+_VEHICLE_ID = "vehicle-perf-001"
+_PACKAGE    = b"firmware-v2.0.bin"
+
+if _TRUSTED_PRIV_PEM:
+    _private_key = serialization.load_pem_private_key(_TRUSTED_PRIV_PEM, password=None)
+else:
+    _key_file = Path(__file__).parent.parent / ".trusted_key_pair.json"
+    if _key_file.exists():
+        import json as _json
+        _private_key = serialization.load_pem_private_key(
+            _json.loads(_key_file.read_text())["priv"].encode(), password=None)
+    else:
+        sys.exit("ERROR: set TRUSTED_PRIVATE_KEY_PEM or create .trusted_key_pair.json")
+_public_key_pem = _private_key.public_key().public_bytes(
+    serialization.Encoding.PEM,
+    serialization.PublicFormat.SubjectPublicKeyInfo,
+).decode()
+
+_auth_token = hmac.new(SECRET, _VEHICLE_ID.encode(), hashlib.sha256).hexdigest()
+_signature  = _private_key.sign(_PACKAGE, ec.ECDSA(hashes.SHA256())).hex()
+
+_PAYLOAD = json.dumps({
+    "vehicleId":  _VEHICLE_ID,
+    "auth_token": _auth_token,
+    "package":    _PACKAGE.decode(),
+    "signature":  _signature,
+    "public_key": _public_key_pem,
+}).encode()
+
+
+# ── single request ────────────────────────────────────────────────────────────
+
+def _send_request() -> dict:
+    """Send one POST /ota and return timing + outcome."""
+    req = urllib.request.Request(
+        API_URL,
+        data=_PAYLOAD,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
+            latency = time.perf_counter() - t0
+            body = json.loads(resp.read())
+            return {"latency": latency, "status_code": resp.status, "body": body, "timed_out": False}
+    except urllib.error.HTTPError as e:
+        latency = time.perf_counter() - t0
+        body = json.loads(e.read() or b"{}")
+        return {"latency": latency, "status_code": e.code, "body": body, "timed_out": False}
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        latency = time.perf_counter() - t0
+        timed_out = latency >= TIMEOUT_S or isinstance(exc, TimeoutError)
+        return {"latency": latency, "status_code": None, "body": {"error": str(exc)}, "timed_out": timed_out}
+
+
+# ── run one concurrency level ─────────────────────────────────────────────────
+
+def _run_level(concurrency: int, n: int) -> dict:
+    results   = [None] * n
+    lock      = threading.Lock()
+    completed = [0]
+
+    wall_start = time.perf_counter()
+
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        futures = {pool.submit(_send_request): i for i in range(n)}
+        for future in as_completed(futures):
+            idx = futures[future]
+            results[idx] = future.result()
+            with lock:
+                completed[0] += 1
+
+    wall_elapsed = time.perf_counter() - wall_start
+
+    latencies   = [r["latency"] for r in results if not r["timed_out"]]
+    timed_out   = sum(1 for r in results if r["timed_out"])
+    accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
+    rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
+
+    latencies_sorted = sorted(latencies)
+
+    def percentile(data, p):
+        if not data:
+            return None
+        k = (len(data) - 1) * p / 100
+        lo, hi = int(k), min(int(k) + 1, len(data) - 1)
+        return data[lo] + (data[hi] - data[lo]) * (k - lo)
+
+    return {
+        "concurrency":   concurrency,
+        "n_requests":    n,
+        "n_completed":   len(latencies),
+        "n_timed_out":   timed_out,
+        "n_accepted":    accepted,
+        "n_rejected":    rejected,
+        "timeout_pct":   round(timed_out / n * 100, 2),
+        "throughput_rps": round(n / wall_elapsed, 2),
+        "wall_s":        round(wall_elapsed, 3),
+        "p50_ms":        round(percentile(latencies_sorted, 50) * 1000, 2) if latencies_sorted else None,
+        "p95_ms":        round(percentile(latencies_sorted, 95) * 1000, 2) if latencies_sorted else None,
+        "p99_ms":        round(percentile(latencies_sorted, 99) * 1000, 2) if latencies_sorted else None,
+        "mean_ms":       round(statistics.mean(latencies) * 1000, 2) if latencies else None,
+        "min_ms":        round(min(latencies) * 1000, 2) if latencies else None,
+        "max_ms":        round(max(latencies) * 1000, 2) if latencies else None,
+        "raw_latencies_ms": [round(l * 1000, 3) for l in latencies],
+    }
+
+
+# ── main ──────────────────────────────────────────────────────────────────────
+
+def main():
+    RESULTS_DIR.mkdir(exist_ok=True)
+
+    print(f"Experiment 1 — {VARIANT} OTA Performance")
+    print(f"Endpoint : {API_URL}")
+    print(f"Requests : {N_REQUESTS} per level")
+    print(f"Levels   : {CONCURRENCY_LEVELS}\n")
+
+    all_levels = []
+
+    for c in CONCURRENCY_LEVELS:
+        print(f"  concurrency={c:>2} ... ", end="", flush=True)
+        level_result = _run_level(c, N_REQUESTS)
+        all_levels.append(level_result)
+        print(
+            f"P50={level_result['p50_ms']}ms  "
+            f"P95={level_result['p95_ms']}ms  "
+            f"P99={level_result['p99_ms']}ms  "
+            f"tput={level_result['throughput_rps']}rps  "
+            f"timeout={level_result['timeout_pct']}%"
+        )
+
+    # ── write JSON ────────────────────────────────────────────────────────────
+    output = {
+        "experiment":  f"exp1_{VARIANT}_performance",
+        "timestamp":   datetime.now(timezone.utc).isoformat(),
+        "api_url":     API_URL,
+        "n_requests":  N_REQUESTS,
+        "timeout_s":   TIMEOUT_S,
+        "levels":      all_levels,
+    }
+
+    json_path = RESULTS_DIR / f"exp1_{VARIANT}.json"
+    json_path.write_text(json.dumps(output, indent=2))
+    print(f"\nJSON → {json_path}")
+
+    csv_path = RESULTS_DIR / f"exp1_{VARIANT}.csv"
+    csv_cols = [
+        "concurrency", "n_requests", "n_completed", "n_timed_out",
+        "n_accepted", "n_rejected", "timeout_pct", "throughput_rps",
+        "wall_s", "p50_ms", "p95_ms", "p99_ms", "mean_ms", "min_ms", "max_ms",
+    ]
+    with csv_path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=csv_cols, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(all_levels)
+    print(f"CSV  → {csv_path}")
+
+    # ── summary table ─────────────────────────────────────────────────────────
+    print("\n── Summary ──────────────────────────────────────────────────────────")
+    print(f"{'Conc':>6} {'P50ms':>8} {'P95ms':>8} {'P99ms':>8} {'tput':>8} {'timeout%':>9}")
+    print("-" * 58)
+    for r in all_levels:
+        print(
+            f"{r['concurrency']:>6} "
+            f"{str(r['p50_ms']):>8} "
+            f"{str(r['p95_ms']):>8} "
+            f"{str(r['p99_ms']):>8} "
+            f"{r['throughput_rps']:>8} "
+            f"{r['timeout_pct']:>8}%"
+        )
+
+
+if __name__ == "__main__":
+    main()

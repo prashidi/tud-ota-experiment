@@ -1,0 +1,8 @@
+**/__pycache__
+*.pyc
+.build
+.git
+results
+infra
+serverless/.build
+serverless/lambda.zip
