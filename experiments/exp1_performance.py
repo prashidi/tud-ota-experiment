@@ -38,13 +38,16 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 API_URL = os.environ.get("OTA_API_URL", "")
 SECRET  = os.environ.get("VEHICLE_SECRET", "").encode()
-VARIANT = os.environ.get("VARIANT", "serverless")
+VARIANT = os.environ.get("VARIANT", "")
 _TRUSTED_PRIV_PEM = os.environ.get("TRUSTED_PRIVATE_KEY_PEM", "").replace("\\n", "\n").encode() or None
 
 if not API_URL:
     sys.exit("ERROR: set OTA_API_URL")
 if not SECRET:
     sys.exit("ERROR: set VEHICLE_SECRET")
+
+if not VARIANT:
+    sys.exit("ERROR: set VARIANT")
 
 CONCURRENCY_LEVELS = [1, 5, 10, 25, 50]
 N_REQUESTS         = 50       # requests per concurrency level (≥30)

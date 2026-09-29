@@ -26,7 +26,7 @@ if _TRUSTED_PUBLIC_KEY_PEM:
         raise RuntimeError(f"TRUSTED_PUBLIC_KEY_PEM is invalid: {exc}")
 
 
-# Stage 1: check the vehicle is who it claims to be using HMAC-SHA256
+# Stage 1: check the vehicle is who it claims to be using why 
 def _authenticate_vehicle(request: dict) -> tuple[bool, str]:
     vehicle_id = request.get("vehicleId", "").encode()
     auth_token = request.get("auth_token", "")
