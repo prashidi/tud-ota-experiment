@@ -1,6 +1,6 @@
 attack_type,total,detected,detection_rate_pct,mttd_ms,stage_failed
-bad_auth,13,13,100.0,53.2,auth
-tampered_pkg,13,13,100.0,55.28,signature
-wrong_key,12,12,100.0,75.06,signature
-replay_sig,12,12,100.0,55.56,signature
-OVERALL,50,50,100.0,59.55,
+bad_auth,13,13,100.0,52.86,auth
+tampered_pkg,13,13,100.0,71.99,signature
+wrong_key,12,12,100.0,66.42,signature
+replay_sig,12,12,100.0,72.04,signature
+OVERALL,50,50,100.0,65.69,

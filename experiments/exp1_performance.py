@@ -45,7 +45,6 @@ if not API_URL:
     sys.exit("ERROR: set OTA_API_URL")
 if not SECRET:
     sys.exit("ERROR: set VEHICLE_SECRET")
-
 if not VARIANT:
     sys.exit("ERROR: set VARIANT")
 
@@ -56,7 +55,6 @@ RESULTS_DIR        = Path(__file__).parent.parent / "results"
 
 # ── build a valid signed request once — reused across all requests ────────────
 
-_VEHICLE_ID = "vehicle-perf-001"
 _PACKAGE    = b"firmware-v2.0.bin"
 
 if _TRUSTED_PRIV_PEM:
@@ -74,25 +72,28 @@ _public_key_pem = _private_key.public_key().public_bytes(
     serialization.PublicFormat.SubjectPublicKeyInfo,
 ).decode()
 
-_auth_token = hmac.new(SECRET, _VEHICLE_ID.encode(), hashlib.sha256).hexdigest()
 _signature  = _private_key.sign(_PACKAGE, ec.ECDSA(hashes.SHA256())).hex()
 
-_PAYLOAD = json.dumps({
-    "vehicleId":  _VEHICLE_ID,
-    "auth_token": _auth_token,
-    "package":    _PACKAGE.decode(),
-    "signature":  _signature,
-    "public_key": _public_key_pem,
-}).encode()
+def _build_payload(i: int) -> bytes:
+    vehicle_id = f"vehicle-perf-{i:04d}"
+    auth_token = hmac.new(SECRET, vehicle_id.encode(), hashlib.sha256).hexdigest()
+    return json.dumps({
+        "vehicleId":  vehicle_id,
+        "auth_token": auth_token,
+        "package":    _PACKAGE.decode(),
+        "signature":  _signature,
+        "public_key": _public_key_pem,
+    }).encode()
 
 
 # ── single request ────────────────────────────────────────────────────────────
 
-def _send_request() -> dict:
+def _send_request(i: int) -> dict:
     """Send one POST /ota and return timing + outcome."""
+    payload = _build_payload(i)
     req = urllib.request.Request(
         API_URL,
-        data=_PAYLOAD,
+        data=payload,
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -122,7 +123,7 @@ def _run_level(concurrency: int, n: int) -> dict:
     wall_start = time.perf_counter()
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        futures = {pool.submit(_send_request): i for i in range(n)}
+        futures = {pool.submit(_send_request, i): i for i in range(n)}
         for future in as_completed(futures):
             idx = futures[future]
             results[idx] = future.result()

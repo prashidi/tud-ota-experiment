@@ -120,33 +120,33 @@ resource "null_resource" "lambda_build" {
 
 # ── CloudWatch log group ──────────────────────────────────────────────────────
 
-resource "aws_cloudwatch_log_group" "ingest" {
-  name              = "/aws/lambda/fleetlyx-ingest"
+resource "aws_cloudwatch_log_group" "ota-sls" {
+  name              = "/aws/lambda/fleetlyx-ota-sls"
   retention_in_days = 14
 }
 
 # ── Lambda ────────────────────────────────────────────────────────────────────
 
-resource "aws_lambda_function" "ingest" {
-  function_name    = "fleetlyx-ingest"
-  role             = aws_iam_role.lambda_exec.arn
-  runtime          = "python3.12"   # 3.14 not yet available on Lambda; update when GA
-  handler          = "handler.lambda_handler"
-  filename         = "${local.serverless_dir}/lambda.zip"
+resource "aws_lambda_function" "ota-sls" {
+  function_name = "fleetlyx-ota-sls"
+  role          = aws_iam_role.lambda_exec.arn
+  runtime       = "python3.12" # 3.14 not yet available on Lambda; update when GA
+  handler       = "handler.lambda_handler"
+  filename      = "${local.serverless_dir}/lambda.zip"
   source_code_hash = sha256(join("", [
     filesha256("${local.serverless_dir}/handler.py"),
     filesha256("${local.shared_dir}/pipeline.py"),
     filesha256("${local.serverless_dir}/requirements.txt"),
   ]))
-  timeout          = 10
-  memory_size      = 256
+  timeout     = 10
+  memory_size = 256
   tracing_config { mode = "Active" }
 
   environment {
     variables = {
       POWERTOOLS_SERVICE_NAME = "fleetlyx"
       POWERTOOLS_LOG_LEVEL    = "INFO"
-      TABLE_NAME              = aws_dynamodb_table.telemetry.name  # resolves to OTAAudit
+      TABLE_NAME              = aws_dynamodb_table.telemetry.name # resolves to OTAAudit
       VEHICLE_SECRET          = var.vehicle_secret
       TRUSTED_PUBLIC_KEY_PEM  = var.trusted_public_key_pem
     }
@@ -154,12 +154,12 @@ resource "aws_lambda_function" "ingest" {
 
   depends_on = [
     null_resource.lambda_build,
-    aws_cloudwatch_log_group.ingest,
+    aws_cloudwatch_log_group.ota-sls,
     aws_iam_role_policy_attachment.basic_exec,
   ]
 }
 
-# ── API Gateway REST (matches SAM AWS::Serverless::Api) ───────────────────────
+# ── API Gateway REST  ───────────────────────
 
 resource "aws_api_gateway_rest_api" "ota" {
   name        = "fleetlyx-ota-api"
@@ -192,7 +192,7 @@ resource "aws_api_gateway_integration" "post_ota" {
   http_method             = aws_api_gateway_method.post_ota.http_method
   integration_http_method = "POST"
   type                    = "AWS_PROXY"
-  uri                     = aws_lambda_function.ingest.invoke_arn
+  uri                     = aws_lambda_function.ota-sls.invoke_arn
 }
 
 # GET /ota/{vehicleId}
@@ -209,12 +209,23 @@ resource "aws_api_gateway_integration" "get_ota" {
   http_method             = aws_api_gateway_method.get_ota.http_method
   integration_http_method = "POST"
   type                    = "AWS_PROXY"
-  uri                     = aws_lambda_function.ingest.invoke_arn
+  uri                     = aws_lambda_function.ota-sls.invoke_arn
 }
 
 resource "aws_api_gateway_deployment" "dev" {
   rest_api_id = aws_api_gateway_rest_api.ota.id
   stage_name  = "dev"
+  
+  triggers = {
+    redeployment = sha1(jsonencode([
+      aws_api_gateway_integration.post_ota.uri,
+      aws_api_gateway_integration.get_ota.uri,
+    ]))
+  }
+  
+  lifecycle {
+    create_before_destroy = true
+  }
 
   depends_on = [
     aws_api_gateway_integration.post_ota,
@@ -226,7 +237,7 @@ resource "aws_api_gateway_deployment" "dev" {
 resource "aws_lambda_permission" "apigw" {
   statement_id  = "AllowAPIGatewayInvoke"
   action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.ingest.function_name
+  function_name = aws_lambda_function.ota-sls.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.ota.execution_arn}/*/*"
 }
@@ -238,7 +249,7 @@ resource "aws_cloudwatch_metric_alarm" "high_duration" {
   alarm_description   = "Lambda duration exceeds 80% of timeout (8s of 10s)"
   namespace           = "AWS/Lambda"
   metric_name         = "Duration"
-  dimensions          = { FunctionName = aws_lambda_function.ingest.function_name }
+  dimensions          = { FunctionName = aws_lambda_function.ota-sls.function_name }
   statistic           = "Average"
   period              = 60
   evaluation_periods  = 3
@@ -252,7 +263,7 @@ resource "aws_cloudwatch_metric_alarm" "throttles" {
   alarm_description   = "Function is being throttled - concurrency limit hit"
   namespace           = "AWS/Lambda"
   metric_name         = "Throttles"
-  dimensions          = { FunctionName = aws_lambda_function.ingest.function_name }
+  dimensions          = { FunctionName = aws_lambda_function.ota-sls.function_name }
   statistic           = "Sum"
   period              = 60
   evaluation_periods  = 1
@@ -266,7 +277,7 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   alarm_description   = "Function errors detected"
   namespace           = "AWS/Lambda"
   metric_name         = "Errors"
-  dimensions          = { FunctionName = aws_lambda_function.ingest.function_name }
+  dimensions          = { FunctionName = aws_lambda_function.ota-sls.function_name }
   statistic           = "Sum"
   period              = 60
   evaluation_periods  = 2
@@ -280,7 +291,7 @@ resource "aws_cloudwatch_metric_alarm" "high_memory" {
   alarm_description   = "Memory usage exceeds 80% of allocated (>204 MB of 256 MB)"
   namespace           = "AWS/Lambda"
   metric_name         = "MaxMemoryUsed"
-  dimensions          = { FunctionName = aws_lambda_function.ingest.function_name }
+  dimensions          = { FunctionName = aws_lambda_function.ota-sls.function_name }
   statistic           = "Maximum"
   period              = 300
   evaluation_periods  = 2
