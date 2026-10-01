@@ -92,7 +92,7 @@ resource "aws_lambda_function" "ota-pc" {
     filesha256("${local.serverless_dir}/requirements.txt"),
   ]))
   timeout     = 10
-  memory_size = 256
+  memory_size = 2048
   publish     = true # emit versions; the alias points at the latest
   tracing_config { mode = "Active" }
 

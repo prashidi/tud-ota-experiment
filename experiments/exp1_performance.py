@@ -24,6 +24,8 @@ import time
 import statistics
 import csv
 import threading
+import ssl, http.client
+from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from datetime import datetime, timezone
@@ -68,6 +70,13 @@ LEVEL_RETRY_WAIT_S = float(os.environ.get("LEVEL_RETRY_WAIT_S", "10"))
 
 _PACKAGE    = b"firmware-v2.0.bin"
 
+_parsed  = urlparse(API_URL)
+_IS_TLS  = _parsed.scheme == "https"
+_HOST    = _parsed.netloc
+_PATH    = _parsed.path or "/"
+_SSL_CTX = ssl.create_default_context() if _IS_TLS else None
+_tls_local = threading.local()
+
 if _TRUSTED_PRIV_PEM:
     _private_key = serialization.load_pem_private_key(_TRUSTED_PRIV_PEM, password=None)
 else:
@@ -104,31 +113,45 @@ def _parse_body(raw: bytes) -> dict:
     except (json.JSONDecodeError, ValueError):
         return {"error": "non-json body", "raw": raw[:120].decode("utf-8", "replace")}
 
+def _conn() -> http.client.HTTPConnection:
+    c = getattr(_tls_local, "conn", None)
+    if c is None:
+        c = (http.client.HTTPSConnection(_HOST, context=_SSL_CTX, timeout=TIMEOUT_S)
+            if _IS_TLS else http.client.HTTPConnection(_HOST, timeout=TIMEOUT_S))
+        _tls_local.conn = c
+    return c
+
 # ── single request ────────────────────────────────────────────────────────────
 
 def _send_request(i: int) -> dict:
-    """Send one POST /ota and return timing + outcome."""
+    """One POST /ota over a per-thread KEEP-ALIVE connection (mirrors exp2).
+    Reusing connections avoids the per-request TCP churn that exhausts the
+    client after a full run (the trial-3 failures)."""
     payload = _build_payload(i)
-    req = urllib.request.Request(
-        API_URL,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    headers = {"Content-Type": "application/json"}
     t0 = time.perf_counter()
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
+    last = None
+    for attempt in range(3):
+        try:
+            conn = _conn()
+            conn.request("POST", _PATH, body=payload, headers=headers)
+            resp = conn.getresponse()
+            raw  = resp.read()                      # must fully read before reuse
             latency = time.perf_counter() - t0
-            body = _parse_body(resp.read())
-            return {"latency": latency, "status_code": resp.status, "body": body, "timed_out": False}
-    except urllib.error.HTTPError as e:
-        latency = time.perf_counter() - t0
-        body = _parse_body(e.read())
-        return {"latency": latency, "status_code": e.code, "body": body, "timed_out": False}
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        latency = time.perf_counter() - t0
-        timed_out = latency >= TIMEOUT_S or isinstance(exc, TimeoutError)
-        return {"latency": latency, "status_code": None, "body": {"error": str(exc)}, "timed_out": timed_out}
+            return {"latency": latency, "status_code": resp.status,
+                    "body": _parse_body(raw), "timed_out": False}
+        except (http.client.HTTPException, OSError, TimeoutError, ValueError) as exc:
+            last = exc
+            try:
+                if getattr(_tls_local, "conn", None) is not None:
+                    _tls_local.conn.close()
+            except Exception:
+                pass
+            _tls_local.conn = None
+            time.sleep(0.2 * (attempt + 1))
+    latency = time.perf_counter() - t0
+    return {"latency": latency, "status_code": None,
+            "body": {"error": str(last)}, "timed_out": latency >= TIMEOUT_S}
 
 def _warmup(n: int, concurrency: int) -> None:
     """Fire n requests at the given concurrency and discard the results.

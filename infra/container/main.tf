@@ -191,10 +191,12 @@ resource "aws_ecs_task_definition" "ota" {
   family                   = "fleetlyx-ota-container"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = "256" # 0.25 vCPU  (Lambda arm used 256 MB / proportional CPU)
-  memory                   = "512" # Fargate minimum for 0.25 vCPU
-  execution_role_arn       = aws_iam_role.execution.arn
-  task_role_arn            = aws_iam_role.task.arn
+  # cpu                      = "256" # 0.25 vCPU  (Lambda arm used 256 MB / proportional CPU)
+  # memory                   = "512" # Fargate minimum for 0.25 vCPU
+  cpu                = "1024" # 1 vCPU — 0.25 vCPU starved gunicorn (4w×2t) and tripped ALB health checks under burst
+  memory             = "2048" # valid Fargate pairing for 1 vCPU
+  execution_role_arn = aws_iam_role.execution.arn
+  task_role_arn      = aws_iam_role.task.arn
 
   container_definitions = jsonencode([{
     name      = "ota"

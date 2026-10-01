@@ -139,7 +139,7 @@ resource "aws_lambda_function" "ota-sls" {
     filesha256("${local.serverless_dir}/requirements.txt"),
   ]))
   timeout     = 10
-  memory_size = 256
+  memory_size = 2048
   tracing_config { mode = "Active" }
 
   environment {
