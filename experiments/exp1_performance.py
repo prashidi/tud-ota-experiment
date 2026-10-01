@@ -61,6 +61,8 @@ WARMUP_REQUESTS = int(os.environ.get("WARMUP_REQUESTS", "30"))  # discarded pre-
 SHUFFLE_LEVELS  = os.environ.get("SHUFFLE_LEVELS", "1") != "0"  # randomise level order (removes ordering confound)
 _SEED_ENV       = os.environ.get("RANDOM_SEED", "")
 _RNG            = random.Random(int(_SEED_ENV)) if _SEED_ENV else random.Random()
+LEVEL_MAX_RETRIES  = int(os.environ.get("LEVEL_MAX_RETRIES", "3"))
+LEVEL_RETRY_WAIT_S = float(os.environ.get("LEVEL_RETRY_WAIT_S", "10"))
 
 # ── build a valid signed request once — reused across all requests ────────────
 
@@ -94,6 +96,13 @@ def _build_payload(i: int) -> bytes:
         "public_key": _public_key_pem,
     }).encode()
 
+def _parse_body(raw: bytes) -> dict:
+    """Parse a response body as JSON; a non-JSON body (ALB/API-GW HTML error page)
+    becomes a non-pipeline error dict instead of crashing the whole run."""
+    try:
+        return json.loads(raw or b"{}")
+    except (json.JSONDecodeError, ValueError):
+        return {"error": "non-json body", "raw": raw[:120].decode("utf-8", "replace")}
 
 # ── single request ────────────────────────────────────────────────────────────
 
@@ -110,11 +119,11 @@ def _send_request(i: int) -> dict:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
             latency = time.perf_counter() - t0
-            body = json.loads(resp.read())
+            body = _parse_body(resp.read())
             return {"latency": latency, "status_code": resp.status, "body": body, "timed_out": False}
     except urllib.error.HTTPError as e:
         latency = time.perf_counter() - t0
-        body = json.loads(e.read() or b"{}")
+        body = _parse_body(e.read())
         return {"latency": latency, "status_code": e.code, "body": body, "timed_out": False}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         latency = time.perf_counter() - t0
@@ -155,10 +164,19 @@ def _run_level(concurrency: int, n: int) -> dict:
 
     wall_elapsed = time.perf_counter() - wall_start
 
-    latencies   = [r["latency"] for r in results if not r["timed_out"]]
+    # latencies   = [r["latency"] for r in results if not r["timed_out"]]
+    # timed_out   = sum(1 for r in results if r["timed_out"])
+    # accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
+    # rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
     timed_out   = sum(1 for r in results if r["timed_out"])
     accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
     rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
+    # VALID = a real pipeline decision. Anything else (HTTP 5xx, empty body) is
+      # infrastructure noise and must NOT enter the latency sample.
+    valid       = [r for r in results if not r["timed_out"]
+                    and r["body"].get("status") in ("accepted", "rejected")]
+    invalid     = len(results) - timed_out - len(valid)
+    latencies   = [r["latency"] for r in valid]
 
     latencies_sorted = sorted(latencies)
 
@@ -176,6 +194,7 @@ def _run_level(concurrency: int, n: int) -> dict:
         "n_timed_out":   timed_out,
         "n_accepted":    accepted,
         "n_rejected":    rejected,
+        "n_invalid":     invalid,
         "timeout_pct":   round(timed_out / n * 100, 2),
         "throughput_rps": round(n / wall_elapsed, 2),
         "wall_s":        round(wall_elapsed, 3),
@@ -188,6 +207,24 @@ def _run_level(concurrency: int, n: int) -> dict:
         "raw_latencies_ms": [round(l * 1000, 3) for l in latencies],
     }
 
+def _run_level_validated(concurrency: int, n: int) -> dict:
+    """Retry a level while any request returns a non-pipeline (HTTP error) response.
+    Transient API-Gateway/ALB 5xx never reach the pipeline, so they are infra noise:
+    retry the whole level, and abort the trial (rather than record contaminated data)
+    if it cannot come clean."""
+    last = None
+    for attempt in range(1, LEVEL_MAX_RETRIES + 1):
+        last = _run_level(concurrency, n)
+        if last["n_invalid"] == 0 and last["n_timed_out"] == 0:
+            return last
+        print(f"    ⚠ c={concurrency} attempt {attempt}/{LEVEL_MAX_RETRIES}: "
+            f"{last['n_invalid']} invalid, {last['n_timed_out']} timeouts — "
+            f"retry in {LEVEL_RETRY_WAIT_S}s", flush=True)
+        time.sleep(LEVEL_RETRY_WAIT_S)
+    raise RuntimeError(
+        f"level c={concurrency} still had {last['n_invalid']} invalid / "
+        f"{last['n_timed_out']} timed-out responses after {LEVEL_MAX_RETRIES} retries — "
+        f"aborting trial, not writing contaminated results.")
 
 # ── main ──────────────────────────────────────────────────────────────────────
 
@@ -209,15 +246,28 @@ def main():
 
     _warmup(WARMUP_REQUESTS, max(CONCURRENCY_LEVELS))
 
+    # results_by_conc = {}
+    # for c in run_levels:
+    #     print(f"  concurrency={c:>2} ... ", end="", flush=True)
+    #     r = _run_level(c, N_REQUESTS)
+    #     results_by_conc[c] = r
+    #     print(
+    #         f"P50={r['p50_ms']}ms  P95={r['p95_ms']}ms  P99={r['p99_ms']}ms  "
+    #         f"tput={r['throughput_rps']}rps  timeout={r['timeout_pct']}%"
+    #     )
     results_by_conc = {}
-    for c in run_levels:
-        print(f"  concurrency={c:>2} ... ", end="", flush=True)
-        r = _run_level(c, N_REQUESTS)
-        results_by_conc[c] = r
-        print(
-            f"P50={r['p50_ms']}ms  P95={r['p95_ms']}ms  P99={r['p99_ms']}ms  "
-            f"tput={r['throughput_rps']}rps  timeout={r['timeout_pct']}%"
-        )
+    try:
+        for c in run_levels:
+            print(f"  concurrency={c:>2} ... ", end="", flush=True)
+            r = _run_level_validated(c, N_REQUESTS)
+            results_by_conc[c] = r
+            print(
+                f"P50={r['p50_ms']}ms  P95={r['p95_ms']}ms  P99={r['p99_ms']}ms  "
+                f"tput={r['throughput_rps']}rps  invalid={r['n_invalid']}  timeout={r['timeout_pct']}%"
+            )
+    except RuntimeError as exc:
+        print(f"\n🚨 {exc}")
+        sys.exit(2)
 
     # emit sorted by concurrency regardless of run order
     all_levels = [results_by_conc[c] for c in sorted(results_by_conc)]
@@ -246,7 +296,7 @@ def main():
     csv_path = out_dir / f"exp1_{VARIANT}{suffix}.csv"
     csv_cols = [
         "concurrency", "n_requests", "n_completed", "n_timed_out",
-        "n_accepted", "n_rejected", "timeout_pct", "throughput_rps",
+        "n_accepted", "n_rejected", "n_invalid", "timeout_pct", "throughput_rps",
         "wall_s", "p50_ms", "p95_ms", "p99_ms", "mean_ms", "min_ms", "max_ms",
     ]
     with csv_path.open("w", newline="") as f:
