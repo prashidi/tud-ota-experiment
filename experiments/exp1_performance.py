@@ -28,6 +28,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from datetime import datetime, timezone
 
+import random
+
 import urllib.request
 import urllib.error
 
@@ -52,6 +54,13 @@ CONCURRENCY_LEVELS = [1, 5, 10, 25, 50]
 N_REQUESTS         = 50       # requests per concurrency level (≥30)
 TIMEOUT_S          = 10.0     # per-request timeout
 RESULTS_DIR        = Path(__file__).parent.parent / "results"
+
+# ── trial / warm-up / ordering controls ──────────────────────────────────────
+TRIAL           = os.environ.get("TRIAL", "").strip()           # "1".."N"; blank = single flat run
+WARMUP_REQUESTS = int(os.environ.get("WARMUP_REQUESTS", "30"))  # discarded pre-measurement requests
+SHUFFLE_LEVELS  = os.environ.get("SHUFFLE_LEVELS", "1") != "0"  # randomise level order (removes ordering confound)
+_SEED_ENV       = os.environ.get("RANDOM_SEED", "")
+_RNG            = random.Random(int(_SEED_ENV)) if _SEED_ENV else random.Random()
 
 # ── build a valid signed request once — reused across all requests ────────────
 
@@ -112,6 +121,20 @@ def _send_request(i: int) -> dict:
         timed_out = latency >= TIMEOUT_S or isinstance(exc, TimeoutError)
         return {"latency": latency, "status_code": None, "body": {"error": str(exc)}, "timed_out": timed_out}
 
+def _warmup(n: int, concurrency: int) -> None:
+    """Fire n requests at the given concurrency and discard the results.
+
+    Warms Lambda execution environments / Fargate gunicorn workers and opens
+    TCP keep-alive connections BEFORE measurement, so the first measured level
+    doesn't absorb cold-start + connection-setup cost. Together with randomised
+    level order this removes the run-order confound where later levels appear
+    faster only because earlier levels warmed the system.
+    """
+    if n <= 0:
+        return
+    with ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
+        for fut in as_completed([pool.submit(_send_request, i) for i in range(n)]):
+            fut.result()
 
 # ── run one concurrency level ─────────────────────────────────────────────────
 
@@ -171,40 +194,56 @@ def _run_level(concurrency: int, n: int) -> dict:
 def main():
     RESULTS_DIR.mkdir(exist_ok=True)
 
-    print(f"Experiment 1 — {VARIANT} OTA Performance")
+    # Measurement order is randomised to remove the sequential-warm-up confound;
+    # results are still emitted sorted by concurrency for stable downstream parsing.
+    run_levels = list(CONCURRENCY_LEVELS)
+    if SHUFFLE_LEVELS:
+        _RNG.shuffle(run_levels)
+
+    trial_label = f"  (trial {TRIAL})" if TRIAL else ""
+    print(f"Experiment 1 — {VARIANT} OTA Performance{trial_label}")
     print(f"Endpoint : {API_URL}")
     print(f"Requests : {N_REQUESTS} per level")
-    print(f"Levels   : {CONCURRENCY_LEVELS}\n")
+    print(f"Levels   : {CONCURRENCY_LEVELS}   (run order: {run_levels})")
+    print(f"Warm-up  : {WARMUP_REQUESTS} requests @ concurrency {max(CONCURRENCY_LEVELS)}\n")
 
-    all_levels = []
+    _warmup(WARMUP_REQUESTS, max(CONCURRENCY_LEVELS))
 
-    for c in CONCURRENCY_LEVELS:
+    results_by_conc = {}
+    for c in run_levels:
         print(f"  concurrency={c:>2} ... ", end="", flush=True)
-        level_result = _run_level(c, N_REQUESTS)
-        all_levels.append(level_result)
+        r = _run_level(c, N_REQUESTS)
+        results_by_conc[c] = r
         print(
-            f"P50={level_result['p50_ms']}ms  "
-            f"P95={level_result['p95_ms']}ms  "
-            f"P99={level_result['p99_ms']}ms  "
-            f"tput={level_result['throughput_rps']}rps  "
-            f"timeout={level_result['timeout_pct']}%"
+            f"P50={r['p50_ms']}ms  P95={r['p95_ms']}ms  P99={r['p99_ms']}ms  "
+            f"tput={r['throughput_rps']}rps  timeout={r['timeout_pct']}%"
         )
 
-    # ── write JSON ────────────────────────────────────────────────────────────
+    # emit sorted by concurrency regardless of run order
+    all_levels = [results_by_conc[c] for c in sorted(results_by_conc)]
+
     output = {
-        "experiment":  f"exp1_{VARIANT}_performance",
-        "timestamp":   datetime.now(timezone.utc).isoformat(),
-        "api_url":     API_URL,
-        "n_requests":  N_REQUESTS,
-        "timeout_s":   TIMEOUT_S,
-        "levels":      all_levels,
+        "experiment":      f"exp1_{VARIANT}_performance",
+        "timestamp":       datetime.now(timezone.utc).isoformat(),
+        "api_url":         API_URL,
+        "variant":         VARIANT,
+        "trial":           TRIAL or None,
+        "n_requests":      N_REQUESTS,
+        "timeout_s":       TIMEOUT_S,
+        "warmup_requests": WARMUP_REQUESTS,
+        "run_order":       run_levels,
+        "levels":          all_levels,
     }
 
-    json_path = RESULTS_DIR / f"exp1_{VARIANT}.json"
+    suffix  = f"_t{TRIAL}" if TRIAL else ""
+    out_dir = (RESULTS_DIR / "trials") if TRIAL else RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    json_path = out_dir / f"exp1_{VARIANT}{suffix}.json"
     json_path.write_text(json.dumps(output, indent=2))
     print(f"\nJSON → {json_path}")
 
-    csv_path = RESULTS_DIR / f"exp1_{VARIANT}.csv"
+    csv_path = out_dir / f"exp1_{VARIANT}{suffix}.csv"
     csv_cols = [
         "concurrency", "n_requests", "n_completed", "n_timed_out",
         "n_accepted", "n_rejected", "timeout_pct", "throughput_rps",
@@ -216,20 +255,14 @@ def main():
         writer.writerows(all_levels)
     print(f"CSV  → {csv_path}")
 
-    # ── summary table ─────────────────────────────────────────────────────────
-    print("\n── Summary ──────────────────────────────────────────────────────────")
+    print("\n── Summary (sorted by concurrency) ──────────────────────────────────")
     print(f"{'Conc':>6} {'P50ms':>8} {'P95ms':>8} {'P99ms':>8} {'tput':>8} {'timeout%':>9}")
     print("-" * 58)
     for r in all_levels:
         print(
-            f"{r['concurrency']:>6} "
-            f"{str(r['p50_ms']):>8} "
-            f"{str(r['p95_ms']):>8} "
-            f"{str(r['p99_ms']):>8} "
-            f"{r['throughput_rps']:>8} "
-            f"{r['timeout_pct']:>8}%"
+            f"{r['concurrency']:>6} {str(r['p50_ms']):>8} {str(r['p95_ms']):>8} "
+            f"{str(r['p99_ms']):>8} {r['throughput_rps']:>8} {r['timeout_pct']:>8}%"
         )
-
 
 if __name__ == "__main__":
     main()
