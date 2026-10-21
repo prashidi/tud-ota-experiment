@@ -1,0 +1,4 @@
+variant,n_trials,detection_min,detection_max,fp_min,fp_max,n_errors,mttd_overall_mean,mttd_overall_sd,mttd_bad_auth_mean,mttd_tampered_pkg_mean,mttd_wrong_key_mean,mttd_replay_sig_mean,mttd_bad_auth_sd,mttd_tampered_pkg_sd,mttd_wrong_key_sd,mttd_replay_sig_sd
+serverless,3,100.0,100.0,0.0,0.0,0,69.95,50.96,42.16,95.85,39.9,102.03,8.72,92.17,3.68,99.38
+container,3,100.0,100.0,0.0,0.0,0,19.41,1.78,15.96,20.49,16.88,24.5,0.29,1.14,1.38,7.91
+serverless-provisioned,3,100.0,100.0,0.0,0.0,0,125.81,31.55,83.11,163.62,81.88,175.05,7.32,57.95,20.27,51.28

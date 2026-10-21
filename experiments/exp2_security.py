@@ -59,6 +59,7 @@ CONCURRENCY    = 5
 RESULTS_DIR    = Path(__file__).parent.parent / "results"
 RANDOM_SEED    = 42
 ATTACK_TYPES   = ["bad_auth", "tampered_pkg", "wrong_key", "replay_sig"]
+TRIAL = os.environ.get("TRIAL", "").strip()
 
 # ── key material ──────────────────────────────────────────────────────────────
 
@@ -293,11 +294,14 @@ def main():
         "raw":     [{k: v for k, v in r.items() if k != "payload"} for r in results],
     }
 
-    json_path = RESULTS_DIR / f"exp2_{VARIANT}.json"
+    suffix  = f"_t{TRIAL}" if TRIAL else ""
+    out_dir = (RESULTS_DIR / "trials") if TRIAL else RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = out_dir / f"exp2_{VARIANT}{suffix}.json"
     json_path.write_text(json.dumps(output, indent=2))
     print(f"\nJSON → {json_path}")
 
-    csv_path = RESULTS_DIR / f"exp2_{VARIANT}.csv"
+    csv_path = out_dir / f"exp2_{VARIANT}{suffix}.csv"
     with csv_path.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["attack_type", "total", "detected", "detection_rate_pct", "mttd_ms", "stage_failed"])

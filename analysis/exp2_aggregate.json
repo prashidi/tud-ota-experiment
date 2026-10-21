@@ -1,0 +1,86 @@
+{
+  "serverless": {
+    "n_trials": 3,
+    "detection_pct_min": 100.0,
+    "detection_pct_max": 100.0,
+    "fp_pct_min": 0.0,
+    "fp_pct_max": 0.0,
+    "n_errors_total": 0,
+    "mttd_overall_mean_ms": 69.95,
+    "mttd_overall_sd_ms": 50.96,
+    "mttd_by_attack": {
+      "bad_auth": {
+        "mttd_mean_ms": 42.16,
+        "mttd_sd_ms": 8.72
+      },
+      "tampered_pkg": {
+        "mttd_mean_ms": 95.85,
+        "mttd_sd_ms": 92.17
+      },
+      "wrong_key": {
+        "mttd_mean_ms": 39.9,
+        "mttd_sd_ms": 3.68
+      },
+      "replay_sig": {
+        "mttd_mean_ms": 102.03,
+        "mttd_sd_ms": 99.38
+      }
+    }
+  },
+  "container": {
+    "n_trials": 3,
+    "detection_pct_min": 100.0,
+    "detection_pct_max": 100.0,
+    "fp_pct_min": 0.0,
+    "fp_pct_max": 0.0,
+    "n_errors_total": 0,
+    "mttd_overall_mean_ms": 19.41,
+    "mttd_overall_sd_ms": 1.78,
+    "mttd_by_attack": {
+      "bad_auth": {
+        "mttd_mean_ms": 15.96,
+        "mttd_sd_ms": 0.29
+      },
+      "tampered_pkg": {
+        "mttd_mean_ms": 20.49,
+        "mttd_sd_ms": 1.14
+      },
+      "wrong_key": {
+        "mttd_mean_ms": 16.88,
+        "mttd_sd_ms": 1.38
+      },
+      "replay_sig": {
+        "mttd_mean_ms": 24.5,
+        "mttd_sd_ms": 7.91
+      }
+    }
+  },
+  "serverless-provisioned": {
+    "n_trials": 3,
+    "detection_pct_min": 100.0,
+    "detection_pct_max": 100.0,
+    "fp_pct_min": 0.0,
+    "fp_pct_max": 0.0,
+    "n_errors_total": 0,
+    "mttd_overall_mean_ms": 125.81,
+    "mttd_overall_sd_ms": 31.55,
+    "mttd_by_attack": {
+      "bad_auth": {
+        "mttd_mean_ms": 83.11,
+        "mttd_sd_ms": 7.32
+      },
+      "tampered_pkg": {
+        "mttd_mean_ms": 163.62,
+        "mttd_sd_ms": 57.95
+      },
+      "wrong_key": {
+        "mttd_mean_ms": 81.88,
+        "mttd_sd_ms": 20.27
+      },
+      "replay_sig": {
+        "mttd_mean_ms": 175.05,
+        "mttd_sd_ms": 51.28
+      }
+    }
+  }
+}
