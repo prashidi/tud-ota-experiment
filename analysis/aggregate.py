@@ -27,7 +27,7 @@ import json
 import statistics
 from pathlib import Path
 
-METRICS = ["p50_ms", "p95_ms", "p99_ms", "mean_ms", "throughput_rps", "timeout_pct"]
+METRICS = ["p50_ms", "p95_ms", "p99_ms", "mean_ms", "throughput_rps", "timeout_pct", "compute_ms"]
 
 
 def _percentile(sorted_data, p):

@@ -200,6 +200,12 @@ def _run_level(concurrency: int, n: int) -> dict:
                     and r["body"].get("status") in ("accepted", "rejected")]
     invalid     = len(results) - timed_out - len(valid)
     latencies   = [r["latency"] for r in valid]
+    compute_ms_vals = [
+        r["body"]["timings"]["total"] * 1000 
+        for r in valid
+        if isinstance(r["body"].get("timings"), dict)
+        and r["body"]["timings"].get("total") is not None
+    ]
 
     latencies_sorted = sorted(latencies)
 
@@ -228,6 +234,8 @@ def _run_level(concurrency: int, n: int) -> dict:
         "min_ms":        round(min(latencies) * 1000, 2) if latencies else None,
         "max_ms":        round(max(latencies) * 1000, 2) if latencies else None,
         "raw_latencies_ms": [round(l * 1000, 3) for l in latencies],
+        "compute_ms":       round(statistics.mean(compute_ms_vals), 3) if compute_ms_vals else None,
+        "raw_compute_ms":   [round(v, 3) for v in compute_ms_vals],
     }
 
 def _run_level_validated(concurrency: int, n: int) -> dict:
