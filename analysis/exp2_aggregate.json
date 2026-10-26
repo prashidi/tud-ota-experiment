@@ -6,24 +6,24 @@
     "fp_pct_min": 0.0,
     "fp_pct_max": 0.0,
     "n_errors_total": 0,
-    "mttd_overall_mean_ms": 69.95,
-    "mttd_overall_sd_ms": 50.96,
+    "mttd_overall_mean_ms": 30.78,
+    "mttd_overall_sd_ms": 3.6,
     "mttd_by_attack": {
       "bad_auth": {
-        "mttd_mean_ms": 42.16,
-        "mttd_sd_ms": 8.72
+        "mttd_mean_ms": 28.71,
+        "mttd_sd_ms": 1.19
       },
       "tampered_pkg": {
-        "mttd_mean_ms": 95.85,
-        "mttd_sd_ms": 92.17
+        "mttd_mean_ms": 32.86,
+        "mttd_sd_ms": 6.8
       },
       "wrong_key": {
-        "mttd_mean_ms": 39.9,
-        "mttd_sd_ms": 3.68
+        "mttd_mean_ms": 28.98,
+        "mttd_sd_ms": 2.0
       },
       "replay_sig": {
-        "mttd_mean_ms": 102.03,
-        "mttd_sd_ms": 99.38
+        "mttd_mean_ms": 32.56,
+        "mttd_sd_ms": 5.59
       }
     }
   },
@@ -34,24 +34,24 @@
     "fp_pct_min": 0.0,
     "fp_pct_max": 0.0,
     "n_errors_total": 0,
-    "mttd_overall_mean_ms": 19.41,
-    "mttd_overall_sd_ms": 1.78,
+    "mttd_overall_mean_ms": 9.73,
+    "mttd_overall_sd_ms": 1.66,
     "mttd_by_attack": {
       "bad_auth": {
-        "mttd_mean_ms": 15.96,
-        "mttd_sd_ms": 0.29
+        "mttd_mean_ms": 7.49,
+        "mttd_sd_ms": 0.79
       },
       "tampered_pkg": {
-        "mttd_mean_ms": 20.49,
-        "mttd_sd_ms": 1.14
+        "mttd_mean_ms": 12.56,
+        "mttd_sd_ms": 6.5
       },
       "wrong_key": {
-        "mttd_mean_ms": 16.88,
-        "mttd_sd_ms": 1.38
+        "mttd_mean_ms": 8.22,
+        "mttd_sd_ms": 0.15
       },
       "replay_sig": {
-        "mttd_mean_ms": 24.5,
-        "mttd_sd_ms": 7.91
+        "mttd_mean_ms": 10.59,
+        "mttd_sd_ms": 0.62
       }
     }
   },
@@ -62,24 +62,24 @@
     "fp_pct_min": 0.0,
     "fp_pct_max": 0.0,
     "n_errors_total": 0,
-    "mttd_overall_mean_ms": 125.81,
-    "mttd_overall_sd_ms": 31.55,
+    "mttd_overall_mean_ms": 31.78,
+    "mttd_overall_sd_ms": 1.61,
     "mttd_by_attack": {
       "bad_auth": {
-        "mttd_mean_ms": 83.11,
-        "mttd_sd_ms": 7.32
+        "mttd_mean_ms": 30.37,
+        "mttd_sd_ms": 1.05
       },
       "tampered_pkg": {
-        "mttd_mean_ms": 163.62,
-        "mttd_sd_ms": 57.95
+        "mttd_mean_ms": 32.69,
+        "mttd_sd_ms": 2.28
       },
       "wrong_key": {
-        "mttd_mean_ms": 81.88,
-        "mttd_sd_ms": 20.27
+        "mttd_mean_ms": 30.34,
+        "mttd_sd_ms": 0.92
       },
       "replay_sig": {
-        "mttd_mean_ms": 175.05,
-        "mttd_sd_ms": 51.28
+        "mttd_mean_ms": 33.75,
+        "mttd_sd_ms": 5.06
       }
     }
   }

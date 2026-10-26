@@ -1,6 +1,6 @@
 {
   "experiment": "exp2_serverless_security",
-  "timestamp": "2026-10-01T18:05:04.569078+00:00",
+  "timestamp": "2026-10-26T20:39:11.650410+00:00",
   "api_url": "https://d63kb6p215.execute-api.eu-west-1.amazonaws.com/dev/ota",
   "variant": "serverless",
   "config": {
@@ -24,40 +24,40 @@
     "detection_rate_pct": 100.0,
     "false_positive_pct": 0.0,
     "audit_completeness_pct": 100.0,
-    "mttd_overall_ms": 40.11,
+    "mttd_overall_ms": 29.11,
     "mttd_by_attack_ms": {
-      "bad_auth": 37.39,
-      "tampered_pkg": 40.94,
-      "wrong_key": 38.15,
-      "replay_sig": 44.11
+      "bad_auth": 29.87,
+      "tampered_pkg": 28.54,
+      "wrong_key": 28.49,
+      "replay_sig": 29.53
     },
     "attack_breakdown": {
       "bad_auth": {
         "total": 13,
         "detected": 13,
         "detection_rate": 100.0,
-        "mttd_ms": 37.39,
+        "mttd_ms": 29.87,
         "stage_failed": "auth"
       },
       "tampered_pkg": {
         "total": 13,
         "detected": 13,
         "detection_rate": 100.0,
-        "mttd_ms": 40.94,
+        "mttd_ms": 28.54,
         "stage_failed": "signature"
       },
       "wrong_key": {
         "total": 12,
         "detected": 12,
         "detection_rate": 100.0,
-        "mttd_ms": 38.15,
+        "mttd_ms": 28.49,
         "stage_failed": "signature"
       },
       "replay_sig": {
         "total": 12,
         "detected": 12,
         "detection_rate": 100.0,
-        "mttd_ms": 44.11,
+        "mttd_ms": 29.53,
         "stage_failed": "signature"
       }
     }
@@ -66,7 +66,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 65.28875000367407,
+      "latency_ms": 40.30213100122637,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -77,7 +77,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 69.97566699283198,
+      "latency_ms": 35.871813000994734,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -88,7 +88,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 69.51866600138601,
+      "latency_ms": 37.338706002628896,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -99,7 +99,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 100.82091599178966,
+      "latency_ms": 41.97163500066381,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -110,7 +110,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 65.67075000202749,
+      "latency_ms": 34.569974999612896,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -121,7 +121,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.87779199006036,
+      "latency_ms": 29.277028999786125,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -132,7 +132,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.94037499371916,
+      "latency_ms": 27.78265200322494,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -143,7 +143,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.26270899339579,
+      "latency_ms": 29.54284999941592,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -154,7 +154,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 41.55008299858309,
+      "latency_ms": 27.142577000631718,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -165,7 +165,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.80050000548363,
+      "latency_ms": 24.659974998940015,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -176,7 +176,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.01254099723883,
+      "latency_ms": 30.28823499698774,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -187,7 +187,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 39.02675000426825,
+      "latency_ms": 27.52714399684919,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -198,7 +198,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.33716600597836,
+      "latency_ms": 28.255943998374278,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -209,7 +209,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.78925000329036,
+      "latency_ms": 26.066558999445988,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -220,7 +220,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 38.93887500453275,
+      "latency_ms": 31.961720997060183,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -231,7 +231,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 39.70108300563879,
+      "latency_ms": 29.34269300021697,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -242,7 +242,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.74316599103622,
+      "latency_ms": 29.134938999050064,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -253,7 +253,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 46.079124993411824,
+      "latency_ms": 28.392606996931136,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -264,7 +264,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.38074999616947,
+      "latency_ms": 27.80212399738957,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -275,7 +275,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.974208993138745,
+      "latency_ms": 28.488102998380782,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -286,7 +286,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 41.35504200530704,
+      "latency_ms": 30.15226800198434,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -297,7 +297,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.90233299776446,
+      "latency_ms": 25.396323999302695,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -308,7 +308,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.79512500518467,
+      "latency_ms": 28.677391001110664,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -319,62 +319,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.76345899596345,
-      "status_code": 200,
-      "pipeline_status": "accepted",
-      "stage_failed": null,
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "malicious",
-      "attack": "bad_auth",
-      "latency_ms": 33.93491599126719,
-      "status_code": 403,
-      "pipeline_status": "rejected",
-      "stage_failed": "auth",
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "malicious",
-      "attack": "bad_auth",
-      "latency_ms": 39.27358299551997,
-      "status_code": 403,
-      "pipeline_status": "rejected",
-      "stage_failed": "auth",
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "legit",
-      "attack": null,
-      "latency_ms": 43.974416999844834,
-      "status_code": 200,
-      "pipeline_status": "accepted",
-      "stage_failed": null,
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "legit",
-      "attack": null,
-      "latency_ms": 36.11008399457205,
-      "status_code": 200,
-      "pipeline_status": "accepted",
-      "stage_failed": null,
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "legit",
-      "attack": null,
-      "latency_ms": 37.90912499243859,
+      "latency_ms": 30.263672000728548,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -385,7 +330,18 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 37.0163329935167,
+      "latency_ms": 27.022431000659708,
+      "status_code": 403,
+      "pipeline_status": "rejected",
+      "stage_failed": "auth",
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "malicious",
+      "attack": "bad_auth",
+      "latency_ms": 33.33012700022664,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -396,7 +352,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.95208300591912,
+      "latency_ms": 27.90331299911486,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -407,7 +363,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.72891700989567,
+      "latency_ms": 28.405217999534216,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -418,7 +374,29 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 46.88183400139678,
+      "latency_ms": 26.32516499943449,
+      "status_code": 200,
+      "pipeline_status": "accepted",
+      "stage_failed": null,
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "malicious",
+      "attack": "bad_auth",
+      "latency_ms": 28.075845999410376,
+      "status_code": 403,
+      "pipeline_status": "rejected",
+      "stage_failed": "auth",
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "legit",
+      "attack": null,
+      "latency_ms": 29.156839002098422,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -429,7 +407,29 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.842707994859666,
+      "latency_ms": 25.87611000126344,
+      "status_code": 200,
+      "pipeline_status": "accepted",
+      "stage_failed": null,
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "legit",
+      "attack": null,
+      "latency_ms": 27.487717001349665,
+      "status_code": 200,
+      "pipeline_status": "accepted",
+      "stage_failed": null,
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "legit",
+      "attack": null,
+      "latency_ms": 35.03156800070428,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -440,7 +440,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 38.18320800201036,
+      "latency_ms": 27.85251299792435,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -451,7 +451,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.33604098588694,
+      "latency_ms": 35.256205999758095,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -462,7 +462,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.95029200753197,
+      "latency_ms": 65.34157799978857,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -473,7 +473,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 43.17741600971203,
+      "latency_ms": 24.840615998982685,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -484,7 +484,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.081416002474725,
+      "latency_ms": 32.12162799900398,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -495,7 +495,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 32.47612499399111,
+      "latency_ms": 25.325254999188473,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -506,7 +506,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 34.37054199457634,
+      "latency_ms": 27.48452300147619,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -517,7 +517,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.017915986827575,
+      "latency_ms": 27.409391997935018,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -528,7 +528,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.974791990360245,
+      "latency_ms": 28.29964099873905,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -539,7 +539,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.79645899601746,
+      "latency_ms": 25.974511001550127,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -550,7 +550,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 63.15520800126251,
+      "latency_ms": 28.63145099763642,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -561,7 +561,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.14808400743641,
+      "latency_ms": 29.158456000004662,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -572,7 +572,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 44.96479200315662,
+      "latency_ms": 28.21554099864443,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -583,7 +583,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.986332993255928,
+      "latency_ms": 27.15156200065394,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -594,7 +594,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.03724999388214,
+      "latency_ms": 27.71169300103793,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -605,7 +605,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.04345898889005,
+      "latency_ms": 27.52847999727237,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -616,7 +616,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.91674999229144,
+      "latency_ms": 67.67976199989789,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -627,7 +627,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.054750005248934,
+      "latency_ms": 28.34159999838448,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -638,7 +638,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.158832997083664,
+      "latency_ms": 39.09861399733927,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -649,7 +649,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.031749995658174,
+      "latency_ms": 27.504821002366953,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -660,7 +660,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.11712499696296,
+      "latency_ms": 28.993497999181272,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -671,7 +671,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.999707994866185,
+      "latency_ms": 28.370649000862613,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -682,7 +682,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 36.32887499406934,
+      "latency_ms": 31.52265100288787,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -693,7 +693,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 33.8904999953229,
+      "latency_ms": 30.973668999649817,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -704,7 +704,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.838125011650845,
+      "latency_ms": 30.372604000149295,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -715,7 +715,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.21079100493807,
+      "latency_ms": 28.655091002292465,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -726,7 +726,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.69208399858326,
+      "latency_ms": 27.360505002434365,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -737,7 +737,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.02095899602864,
+      "latency_ms": 27.62684000117588,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -748,7 +748,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 49.774541999795474,
+      "latency_ms": 28.31294299903675,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -759,7 +759,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 36.39154101256281,
+      "latency_ms": 24.277769000036642,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -770,7 +770,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.75233299063984,
+      "latency_ms": 32.505048999155406,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -781,7 +781,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.689958996954374,
+      "latency_ms": 30.109052000625525,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -792,7 +792,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 45.42779100302141,
+      "latency_ms": 29.051064000668703,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -803,7 +803,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 55.13904099643696,
+      "latency_ms": 31.312008999520913,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -814,7 +814,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.33225000137463,
+      "latency_ms": 28.10710000267136,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -825,7 +825,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 34.25266699923668,
+      "latency_ms": 26.160329001868377,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -836,7 +836,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 43.14808300114237,
+      "latency_ms": 29.560515999037307,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -847,7 +847,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 33.58879199367948,
+      "latency_ms": 26.466483999683987,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -858,7 +858,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.88295899378136,
+      "latency_ms": 28.350570999464253,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -869,7 +869,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.49620800267439,
+      "latency_ms": 34.0424880014325,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -880,7 +880,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 36.70845800661482,
+      "latency_ms": 28.020052002830198,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -891,7 +891,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.6380830014823,
+      "latency_ms": 28.264027001569048,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -902,7 +902,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.88695800479036,
+      "latency_ms": 36.0288159972697,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -913,7 +913,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.85783300595358,
+      "latency_ms": 27.556311997614102,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -924,7 +924,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 41.95704199082684,
+      "latency_ms": 62.7018080012931,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -935,7 +935,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 35.60175000166055,
+      "latency_ms": 28.083258999686223,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -946,7 +946,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.81124998850282,
+      "latency_ms": 25.06145900042611,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -957,7 +957,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.18520899221767,
+      "latency_ms": 88.47035500002676,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -968,7 +968,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.88512499886565,
+      "latency_ms": 31.275361001462443,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -979,7 +979,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.05729100026656,
+      "latency_ms": 30.453011000645347,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -990,7 +990,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.93750000779983,
+      "latency_ms": 27.330035001796205,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1001,7 +1001,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 45.19725000136532,
+      "latency_ms": 29.518507999455323,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1012,7 +1012,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.53083300055005,
+      "latency_ms": 107.45072300051106,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1023,7 +1023,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.87974999391008,
+      "latency_ms": 26.43512899885536,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1034,7 +1034,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 29.672958989976905,
+      "latency_ms": 24.00324300106149,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1045,7 +1045,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 43.99462499713991,
+      "latency_ms": 26.73808100007591,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1056,7 +1056,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.297874993877485,
+      "latency_ms": 31.172651000815677,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1067,7 +1067,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.89758299838286,
+      "latency_ms": 27.4719590015593,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1078,7 +1078,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.886708002886735,
+      "latency_ms": 31.89396300149383,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1089,7 +1089,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.13895799207967,
+      "latency_ms": 31.150724997132784,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1100,7 +1100,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 39.07229199830908,
+      "latency_ms": 26.991550999809988,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1111,7 +1111,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.99629099294543,
+      "latency_ms": 31.037218002893496,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1122,7 +1122,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 44.08783299732022,
+      "latency_ms": 33.139721999759786,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1133,7 +1133,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 32.81274999608286,
+      "latency_ms": 28.973168999073096,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1144,7 +1144,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.2634579942096,
+      "latency_ms": 27.13040099843056,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1155,7 +1155,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.17883399722632,
+      "latency_ms": 30.35991900105728,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1166,7 +1166,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 36.967833002563566,
+      "latency_ms": 30.675194997456856,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1177,7 +1177,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.04062500339933,
+      "latency_ms": 29.258097001729766,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1188,7 +1188,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 50.479917001212016,
+      "latency_ms": 26.904501999524655,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1199,7 +1199,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 33.854708992294036,
+      "latency_ms": 28.101856998546282,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1210,7 +1210,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.94279200094752,
+      "latency_ms": 27.910585999052273,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1221,7 +1221,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.29875000601169,
+      "latency_ms": 28.69414999804576,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1232,7 +1232,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.04970799945295,
+      "latency_ms": 31.356430998130236,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1243,29 +1243,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.847707990091294,
-      "status_code": 200,
-      "pipeline_status": "accepted",
-      "stage_failed": null,
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "malicious",
-      "attack": "bad_auth",
-      "latency_ms": 35.0057080067927,
-      "status_code": 403,
-      "pipeline_status": "rejected",
-      "stage_failed": "auth",
-      "timed_out": false,
-      "audited": true,
-      "attempts": 1
-    },
-    {
-      "kind": "legit",
-      "attack": null,
-      "latency_ms": 31.87895800510887,
+      "latency_ms": 27.457056999992346,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1276,7 +1254,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 49.928500011446886,
+      "latency_ms": 32.60390300056315,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1287,7 +1265,29 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.76470900629647,
+      "latency_ms": 26.991749000444543,
+      "status_code": 200,
+      "pipeline_status": "accepted",
+      "stage_failed": null,
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "malicious",
+      "attack": "bad_auth",
+      "latency_ms": 33.91681100038113,
+      "status_code": 403,
+      "pipeline_status": "rejected",
+      "stage_failed": "auth",
+      "timed_out": false,
+      "audited": true,
+      "attempts": 1
+    },
+    {
+      "kind": "legit",
+      "attack": null,
+      "latency_ms": 29.73130999816931,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1298,7 +1298,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.85670800425578,
+      "latency_ms": 25.29157199751353,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1309,7 +1309,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 30.684875004226342,
+      "latency_ms": 28.8905409979634,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1320,7 +1320,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 32.16783300740644,
+      "latency_ms": 31.76693199930014,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1331,7 +1331,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.79729100258555,
+      "latency_ms": 28.228040002431953,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1342,7 +1342,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 48.79291700490285,
+      "latency_ms": 24.839519999659387,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1353,7 +1353,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.797375003108755,
+      "latency_ms": 29.326300998945953,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1364,7 +1364,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.94404099951498,
+      "latency_ms": 27.05141299884417,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1375,7 +1375,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.34875000291504,
+      "latency_ms": 30.473708000499755,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1386,7 +1386,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.82512500381563,
+      "latency_ms": 24.96358400094323,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1397,7 +1397,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.26462499657646,
+      "latency_ms": 28.191683999466477,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1408,7 +1408,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.20212499238551,
+      "latency_ms": 25.60403099778341,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1419,7 +1419,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.410666997544467,
+      "latency_ms": 30.88638799818,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1430,7 +1430,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 34.96266699221451,
+      "latency_ms": 26.430538997374242,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1441,7 +1441,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.15304099326022,
+      "latency_ms": 31.092560002434766,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1452,7 +1452,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.37241700501181,
+      "latency_ms": 31.699122999270912,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1463,7 +1463,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.78670899453573,
+      "latency_ms": 27.35688599932473,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1474,7 +1474,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 44.19108400179539,
+      "latency_ms": 28.53874900029041,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1485,7 +1485,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.739625003770925,
+      "latency_ms": 29.464822000591084,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1496,7 +1496,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 41.563334001693875,
+      "latency_ms": 32.335840001906035,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1507,7 +1507,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.83391699753702,
+      "latency_ms": 28.655181999056367,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1518,7 +1518,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 43.43458398943767,
+      "latency_ms": 28.890700999909313,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1529,7 +1529,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.75545899325516,
+      "latency_ms": 29.780188997392543,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1540,7 +1540,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 42.12066699983552,
+      "latency_ms": 29.548342998168664,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1551,7 +1551,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 69.74529099534266,
+      "latency_ms": 30.384002999198856,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1562,7 +1562,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.778083001379855,
+      "latency_ms": 29.529274001106387,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1573,7 +1573,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 31.41558299830649,
+      "latency_ms": 28.51820399882854,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1584,7 +1584,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.632290997658856,
+      "latency_ms": 28.949716997885844,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1595,7 +1595,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.64354100287892,
+      "latency_ms": 30.512233999616,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1606,7 +1606,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.58358300931286,
+      "latency_ms": 30.417472000408452,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1617,7 +1617,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 34.20287500193808,
+      "latency_ms": 26.976601999194827,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1628,7 +1628,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.67025001393631,
+      "latency_ms": 30.55709399995976,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1639,7 +1639,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.99749999982305,
+      "latency_ms": 30.864472999382997,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1650,7 +1650,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.74200000730343,
+      "latency_ms": 30.026500000531087,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1661,7 +1661,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 46.89591699570883,
+      "latency_ms": 32.260882999253226,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1672,7 +1672,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.301457995548844,
+      "latency_ms": 27.254363001702586,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1683,7 +1683,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.349541997769848,
+      "latency_ms": 25.92874200126971,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1694,7 +1694,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.82824999082368,
+      "latency_ms": 28.578692999872146,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1705,7 +1705,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 105.96012500172947,
+      "latency_ms": 27.837404999445425,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1716,7 +1716,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 75.02020799438469,
+      "latency_ms": 30.996053999842843,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1727,7 +1727,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.98379199986812,
+      "latency_ms": 26.722115002485225,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1738,7 +1738,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 43.01554200355895,
+      "latency_ms": 28.93011600099271,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1749,7 +1749,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.035333992913365,
+      "latency_ms": 30.838487000437453,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1760,7 +1760,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 45.84541700023692,
+      "latency_ms": 28.69010900030844,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1771,7 +1771,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.032124999910593,
+      "latency_ms": 30.515909998939605,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1782,7 +1782,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 37.02099999645725,
+      "latency_ms": 26.873034999880474,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1793,7 +1793,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.2211670007091,
+      "latency_ms": 27.433358001871966,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1804,7 +1804,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 38.47216699796263,
+      "latency_ms": 25.721630001498852,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1815,7 +1815,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 32.691000000340864,
+      "latency_ms": 29.920536999270553,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1826,7 +1826,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 46.97933299758006,
+      "latency_ms": 29.446467000525445,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1837,7 +1837,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 39.29158400569577,
+      "latency_ms": 25.5535449978197,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1848,7 +1848,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.9940419991035,
+      "latency_ms": 30.172417998983292,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1859,7 +1859,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 38.277041996479966,
+      "latency_ms": 39.15437999967253,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1870,7 +1870,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 49.53912500059232,
+      "latency_ms": 25.53814899874851,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1881,7 +1881,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 37.7644580003107,
+      "latency_ms": 26.549551999778487,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1892,7 +1892,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.94229199877009,
+      "latency_ms": 27.317354000842897,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1903,7 +1903,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.5181249974994,
+      "latency_ms": 30.288075002317782,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1914,7 +1914,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.812582999118604,
+      "latency_ms": 31.685427002230426,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1925,7 +1925,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 34.586667010444216,
+      "latency_ms": 30.888891997165047,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1936,7 +1936,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 28.8238339999225,
+      "latency_ms": 23.922791999211768,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1947,7 +1947,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.890957994619384,
+      "latency_ms": 27.459198001452023,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1958,7 +1958,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 36.237167005310766,
+      "latency_ms": 30.4541759978747,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -1969,7 +1969,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 39.18804199201986,
+      "latency_ms": 29.976557998452336,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -1980,7 +1980,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 35.12475000752602,
+      "latency_ms": 28.04480099803186,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -1991,7 +1991,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.13179201015737,
+      "latency_ms": 25.53545299815596,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2002,7 +2002,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 29.36545800184831,
+      "latency_ms": 26.643392997357296,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2013,7 +2013,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 35.27070800191723,
+      "latency_ms": 25.82333399914205,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -2024,7 +2024,7 @@
     {
       "kind": "malicious",
       "attack": "bad_auth",
-      "latency_ms": 35.0959170027636,
+      "latency_ms": 28.617378000490135,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "auth",
@@ -2035,7 +2035,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.50829200039152,
+      "latency_ms": 26.581383997836383,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2046,7 +2046,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.30954199191183,
+      "latency_ms": 27.098269001726294,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2057,7 +2057,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 35.505416002706625,
+      "latency_ms": 25.407961999007966,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2068,7 +2068,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 32.66437500133179,
+      "latency_ms": 23.477776001527673,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2079,7 +2079,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.85262500483077,
+      "latency_ms": 29.62697700058925,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2090,7 +2090,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 38.94025000045076,
+      "latency_ms": 28.87402399937855,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2101,7 +2101,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.1182080010185,
+      "latency_ms": 29.506533999665407,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2112,7 +2112,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 38.24595900368877,
+      "latency_ms": 27.45716800200171,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -2123,7 +2123,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.97833400010131,
+      "latency_ms": 23.797126003046287,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2134,7 +2134,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 34.801250003511086,
+      "latency_ms": 28.312230999290477,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2145,7 +2145,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 30.881083002896048,
+      "latency_ms": 30.320109999593114,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -2156,7 +2156,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 33.25387499353383,
+      "latency_ms": 25.260255999455694,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2167,7 +2167,7 @@
     {
       "kind": "malicious",
       "attack": "wrong_key",
-      "latency_ms": 34.81774999818299,
+      "latency_ms": 26.222514003165998,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -2178,7 +2178,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.856667003012262,
+      "latency_ms": 26.840534999792,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2189,7 +2189,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 39.76416599471122,
+      "latency_ms": 27.444425999419764,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2200,7 +2200,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 40.94237499521114,
+      "latency_ms": 28.634597001655493,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2211,7 +2211,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 31.575999993947335,
+      "latency_ms": 26.82192800057237,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2222,7 +2222,7 @@
     {
       "kind": "malicious",
       "attack": "replay_sig",
-      "latency_ms": 37.92641700420063,
+      "latency_ms": 28.492995999840787,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
@@ -2233,7 +2233,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 30.83725000033155,
+      "latency_ms": 27.950120998866623,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2244,7 +2244,7 @@
     {
       "kind": "legit",
       "attack": null,
-      "latency_ms": 42.07162499369588,
+      "latency_ms": 24.967232999188127,
       "status_code": 200,
       "pipeline_status": "accepted",
       "stage_failed": null,
@@ -2255,7 +2255,7 @@
     {
       "kind": "malicious",
       "attack": "tampered_pkg",
-      "latency_ms": 33.54520800348837,
+      "latency_ms": 28.008642999338917,
       "status_code": 403,
       "pipeline_status": "rejected",
       "stage_failed": "signature",
