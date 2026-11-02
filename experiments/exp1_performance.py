@@ -125,8 +125,8 @@ def _conn() -> http.client.HTTPConnection:
 
 def _send_request(i: int) -> dict:
     """One POST /ota over a per-thread KEEP-ALIVE connection (mirrors exp2).
-    Reusing connections avoids the per-request TCP churn that exhausts the
-    client after a full run (the trial-3 failures)."""
+    Returns absolute t0/t1 (perf_counter) so overlap/concurrency can be derived,
+    in addition to the latency/status/body the aggregation already uses."""
     payload = _build_payload(i)
     headers = {"Content-Type": "application/json"}
     t0 = time.perf_counter()
@@ -137,9 +137,10 @@ def _send_request(i: int) -> dict:
             conn.request("POST", _PATH, body=payload, headers=headers)
             resp = conn.getresponse()
             raw  = resp.read()                      # must fully read before reuse
-            latency = time.perf_counter() - t0
-            return {"latency": latency, "status_code": resp.status,
-                    "body": _parse_body(raw), "timed_out": False}
+            t1 = time.perf_counter()
+            return {"t0": t0, "t1": t1, "latency": t1 - t0,
+                    "status_code": resp.status, "body": _parse_body(raw),
+                    "timed_out": False}
         except (http.client.HTTPException, OSError, TimeoutError, ValueError) as exc:
             last = exc
             try:
@@ -149,9 +150,9 @@ def _send_request(i: int) -> dict:
                 pass
             _tls_local.conn = None
             time.sleep(0.2 * (attempt + 1))
-    latency = time.perf_counter() - t0
-    return {"latency": latency, "status_code": None,
-            "body": {"error": str(last)}, "timed_out": latency >= TIMEOUT_S}
+    t1 = time.perf_counter()
+    return {"t0": t0, "t1": t1, "latency": t1 - t0,
+            "status_code": None, "body": {"error": str(last)}, "timed_out": True}
 
 def _warmup(n: int, concurrency: int) -> None:
     """Fire n requests at the given concurrency and discard the results.
@@ -167,6 +168,30 @@ def _warmup(n: int, concurrency: int) -> None:
     with ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
         for fut in as_completed([pool.submit(_send_request, i) for i in range(n)]):
             fut.result()
+
+
+def concurrency_metrics(records, target_n):
+    intervals = [(r["t0"], r["t1"]) for r in records if "t0" in r and "t1" in r]
+    if not intervals:
+        return {"target_n": target_n, "peak_inflight": 0, "mean_inflight": 0.0,
+                "ratio_serial_over_wall": 0.0, "wall_s": 0.0, "serial_sum_s": 0.0}
+    events = []
+    for s, e in intervals:
+        events.append((s, +1)); events.append((e, -1))
+    events.sort(key=lambda x: (x[0], -x[1]))   # ties: starts before ends → inclusive peak
+    cur = peak = 0
+    for _, delta in events:
+        cur += delta
+        peak = max(peak, cur)
+    t_start = min(s for s, _ in intervals)
+    t_end   = max(e for _, e in intervals)
+    wall_s  = t_end - t_start
+    serial_sum_s = sum(e - s for s, e in intervals)
+    mean_inflight = serial_sum_s / wall_s if wall_s > 0 else 0.0
+    return {"target_n": target_n, "peak_inflight": peak,
+            "mean_inflight": round(mean_inflight, 2),
+            "ratio_serial_over_wall": round(mean_inflight, 2),  # same quantity
+            "wall_s": round(wall_s, 4), "serial_sum_s": round(serial_sum_s, 4)}
 
 # ── run one concurrency level ─────────────────────────────────────────────────
 
@@ -187,15 +212,14 @@ def _run_level(concurrency: int, n: int) -> dict:
 
     wall_elapsed = time.perf_counter() - wall_start
 
-    # latencies   = [r["latency"] for r in results if not r["timed_out"]]
-    # timed_out   = sum(1 for r in results if r["timed_out"])
-    # accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
-    # rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
+    conc_check = concurrency_metrics(results, concurrency)
+
     timed_out   = sum(1 for r in results if r["timed_out"])
     accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
     rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
+    
     # VALID = a real pipeline decision. Anything else (HTTP 5xx, empty body) is
-      # infrastructure noise and must NOT enter the latency sample.
+    # infrastructure noise and must NOT enter the latency sample.
     valid       = [r for r in results if not r["timed_out"]
                     and r["body"].get("status") in ("accepted", "rejected")]
     invalid     = len(results) - timed_out - len(valid)
@@ -236,6 +260,7 @@ def _run_level(concurrency: int, n: int) -> dict:
         "raw_latencies_ms": [round(l * 1000, 3) for l in latencies],
         "compute_ms":       round(statistics.mean(compute_ms_vals), 3) if compute_ms_vals else None,
         "raw_compute_ms":   [round(v, 3) for v in compute_ms_vals],
+        "concurrency_check": conc_check,
     }
 
 def _run_level_validated(concurrency: int, n: int) -> dict:
@@ -344,6 +369,12 @@ def main():
             f"{r['concurrency']:>6} {str(r['p50_ms']):>8} {str(r['p95_ms']):>8} "
             f"{str(r['p99_ms']):>8} {r['throughput_rps']:>8} {r['timeout_pct']:>8}%"
         )
+
+    print("\n── Concurrency sanity check ──")
+    print(f"{'Conc':>6} {'peak_inflight':>14} {'mean_inflight':>14}")
+    for r in all_levels:
+        cc = r.get("concurrency_check", {})
+        print(f"{r['concurrency']:>6} {cc.get('peak_inflight'):>14} {cc.get('mean_inflight'):>14}")
 
 if __name__ == "__main__":
     main()
