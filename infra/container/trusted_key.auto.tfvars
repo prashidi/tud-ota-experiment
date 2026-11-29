@@ -1,1 +1,0 @@
-trusted_public_key_pem = "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5/F3XCbEvsmy/JxbuTKzDq0qEKiv\n1odYCzblXwwX5qZgB7MwkKKiPz3DTAW4zrrdTuguZohVk/2tXuEEer2dVg==\n-----END PUBLIC KEY-----\n"
