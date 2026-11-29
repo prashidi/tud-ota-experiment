@@ -217,7 +217,7 @@ def _run_level(concurrency: int, n: int) -> dict:
     timed_out   = sum(1 for r in results if r["timed_out"])
     accepted    = sum(1 for r in results if r["body"].get("status") == "accepted")
     rejected    = sum(1 for r in results if r["body"].get("status") == "rejected")
-    
+
     # VALID = a real pipeline decision. Anything else (HTTP 5xx, empty body) is
     # infrastructure noise and must NOT enter the latency sample.
     valid       = [r for r in results if not r["timed_out"]
