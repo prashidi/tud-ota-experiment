@@ -17,29 +17,33 @@ substrate differs.
 > silent all-rejected run (see thesis section 4.9.3). After each apply, verify the
 > deployed value before trusting a run.
 
+
 ## 1. Serverless (on-demand)
+    export VEHICLE_SECRET="<your secret>"
     cd infra/serverless
     terraform init
-    terraform apply -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
-    terraform output -raw ota_api_url     # note the URL
+    terraform apply \
+    -var="vehicle_secret=$VEHICLE_SECRET" \
+    -var="trusted_public_key_pem=$(cat ../pubkey.pem)"
+    terraform output -raw ota_api_url     # the URL
 
 ## 2. Container (two-phase: ECR must exist before the image is pushed)
     cd infra/container
     terraform init
-    terraform apply -target=aws_ecr_repository.ota -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
+    terraform apply -target=aws_ecr_repository.ota -var="vehicle_secret=$VEHICLE_SECRET" -var="trusted_public_key_pem=$(cat ../pubkey.pem)"
     cd ../.. && AWS_REGION=eu-west-1 IMAGE_TAG=latest ./build_and_push.sh
     cd infra/container
-    terraform apply -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
-    terraform output -raw ota_api_url     # note the URL (and health_url)
+    terraform apply -var="vehicle_secret=$VEHICLE_SECRET" -var="trusted_public_key_pem=$(cat ../pubkey.pem)"
+    terraform output -raw ota_api_url     # URL (and health_url)
 
 ## 3. Serverless (provisioned concurrency) — apply AFTER step 1 (reuses OTAAudit)
     cd infra/serverless-provisioned
     terraform init
-    terraform apply -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
-    terraform output -raw ota_api_url     # note the URL
+    terraform apply -var="vehicle_secret=$VEHICLE_SECRET" -var="trusted_public_key_pem=$(cat ../pubkey.pem)"
+    terraform output -raw ota_api_url     #  the URL
 
 ## 4. Smoke-test each endpoint (expect 3/3)
-    export VEHICLE_SECRET="<SECRET>"
+    export VEHICLE_SECRET="$VEHICLE_SECRET"
     python3 experiments/smoke_test.py "<each ota_api_url>"
 
 ## 5. In-region load generator
@@ -71,3 +75,6 @@ Otherwise re-check the deployed secret (section 4.9.3) and re-run.
     cd ../container                 && terraform destroy -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
     cd ../serverless                && terraform destroy -var="vehicle_secret=<SECRET>" -var="trusted_public_key_pem=<PEM>"
     # terminate the load-generator EC2 instance
+
+Testing the pipeline:
+`PYTHONPATH=. python3 experiments/test_pipeline.py`
